@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UE Demo School — Demo website</title>
+<meta name="description" content="Demo school website: admissions, facilities, uniforms, gallery and campus location">
+<meta name="theme-color" content="#1f3d7a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Fraunces:opsz,wght@9..144,400;9..144,500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --brand:#1f3d7a;
+  --brand-hover:color-mix(in srgb,var(--brand) 86%,#000);
+  --brand-soft:color-mix(in srgb,var(--brand) 8%,#fff);
+  --gold:#e3a03a;
+  --paper:#f7f4ee;
+  --card:#fdfbf7;
+  --raised:#efe9df;
+  --text:#1f1b16;
+  --text-2:#5e554a;
+  --muted:#776e62;
+  --line:rgba(31,27,22,.09);
+  --line-strong:rgba(31,27,22,.16);
+  --ease:cubic-bezier(.22,1,.36,1);
+  --sans:"Figtree",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --serif:"Fraunces",Georgia,"Times New Roman",serif;
+  --wrap:1200px;
+  --pad:32px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:128px}
+body{margin:0;background:var(--paper);color:var(--text);font:400 16px/1.6 var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+img,svg{display:block;max-width:100%}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px;border-radius:6px}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 var(--pad)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.num{font-variant-numeric:tabular-nums}
+.ico{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 20px;border-radius:10px;border:1px solid transparent;font-weight:500;font-size:15px;text-decoration:none;white-space:nowrap;transition:background-color .16s var(--ease),border-color .16s var(--ease),color .16s var(--ease),transform .12s var(--ease)}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:var(--brand);color:#fff}
+.btn-primary:hover{background:var(--brand-hover)}
+.btn-secondary{background:var(--card);border-color:var(--line-strong);color:var(--text)}
+.btn-secondary:hover{background:var(--raised)}
+.btn-sm{height:36px;padding:0 16px;font-size:14px}
+.link{display:inline-flex;align-items:center;gap:8px;color:var(--text-2);text-decoration:none;font-size:14px;font-weight:500;transition:color .16s var(--ease)}
+.link:hover{color:var(--text)}
+
+/* Header */
+.site-head{position:sticky;top:0;z-index:40;background:var(--card);border-bottom:1px solid var(--line)}
+.head-row{display:flex;align-items:center;gap:24px;height:72px}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;min-width:0}
+.brand-mark{width:44px;height:52px;flex:none}
+.brand-name{font-family:var(--serif);font-size:21px;font-weight:500;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand-sub{display:block;font:400 12px/1.3 var(--sans);color:var(--muted);margin-top:2px}
+.head-actions{margin-left:auto;display:flex;align-items:center;gap:20px}
+.nav-row{background:var(--brand)}
+.nav{display:flex;align-items:center;gap:4px;height:48px;margin:0 -12px;list-style:none;padding:0}
+.nav>li{position:relative}
+.nav a,.nav button{display:flex;align-items:center;gap:4px;height:36px;padding:0 12px;border-radius:8px;border:0;background:none;color:rgba(255,255,255,.86);font-size:14px;font-weight:500;text-decoration:none;transition:background-color .16s var(--ease),color .16s var(--ease)}
+.nav a:hover,.nav button:hover,.nav a.on{background:rgba(255,255,255,.1);color:#fff}
+.nav .ico{width:16px;height:16px}
+.dropdown{position:absolute;top:44px;left:0;min-width:200px;padding:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.08);list-style:none;margin:0;opacity:0;transform:translateY(-4px);pointer-events:none;transition:opacity .18s var(--ease),transform .18s var(--ease)}
+.dropdown.open{opacity:1;transform:none;pointer-events:auto}
+.dropdown a{color:var(--text);height:36px;border-radius:6px}
+.dropdown a:hover{background:var(--raised);color:var(--text)}
+.menu-btn{display:none;width:44px;height:44px;border-radius:10px;border:1px solid var(--line-strong);background:var(--card);align-items:center;justify-content:center}
+
+/* Mobile drawer */
+.drawer{position:fixed;inset:0;z-index:60;display:none}
+.drawer.open{display:block}
+.drawer-bg{position:absolute;inset:0;background:rgba(20,18,15,.4)}
+.drawer-panel{position:absolute;top:0;right:0;bottom:0;width:min(340px,88vw);background:var(--card);padding:16px 24px 32px;overflow:auto;animation:slideIn .3s var(--ease)}
+@keyframes slideIn{from{transform:translateX(24px);opacity:0}to{transform:none;opacity:1}}
+.drawer-top{display:flex;justify-content:space-between;align-items:center;height:56px;margin-bottom:8px}
+.drawer nav a{display:flex;align-items:center;height:44px;border-bottom:1px solid var(--line);text-decoration:none;font-weight:500}
+.drawer .stack{display:grid;gap:12px;margin-top:24px}
+
+/* Section scaffolding */
+section{padding:96px 0}
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:40px}
+.chapter{display:flex;align-items:baseline;gap:12px;color:var(--muted);font-size:14px;font-weight:500;margin-bottom:12px}
+.chapter b{font-weight:500;color:var(--brand);font-variant-numeric:tabular-nums}
+.chapter::after{content:"";height:1px;width:48px;background:var(--line-strong);align-self:center}
+h1,h2,h3{margin:0;font-weight:500}
+h2{font-family:var(--serif);font-size:40px;line-height:1.12;letter-spacing:-.01em}
+h3{font-size:18px;line-height:1.35}
+.lead{color:var(--text-2);font-size:18px;line-height:1.6;max-width:36rem;margin:12px 0 0}
+p{margin:0}
+
+/* Photo slots */
+.ph{position:relative;overflow:hidden;background:var(--raised);margin:0}
+.ph>img,.ph>svg{width:100%;height:100%;object-fit:cover}
+.ph.empty{display:none}
+.ph-tools{position:absolute;top:8px;right:8px;display:none;gap:4px;z-index:3}
+.ph-tools button{display:flex;align-items:center;gap:6px;height:32px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:rgba(253,251,247,.94);color:var(--text);font-size:13px;font-weight:500}
+.ph-tools button:hover{background:#fff}
+.ph-tools button.danger{color:#b42318}
+.ph-tools .ico{width:16px;height:16px}
+.ph-add{display:none;align-items:center;justify-content:center;flex-direction:column;gap:8px;min-height:160px;border:1.5px dashed var(--line-strong);border-radius:12px;background:transparent;color:var(--text-2);font-size:14px;font-weight:500}
+.ph-add:hover{background:var(--card);color:var(--text)}
+
+/* Hero */
+.hero{padding:0;background:#0e131d;color:#fff}
+.slides{position:relative;height:min(760px,calc(100svh - 156px));min-height:580px;overflow:hidden}
+.slide{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .9s var(--ease),visibility .9s}
+.slide.active{opacity:1;visibility:visible}
+.slide>.ph{position:absolute;inset:0;background:#1b2231}
+.slide>.ph img{transform:scale(1.04);transition:transform 7s linear}
+.slide.active>.ph img{transform:scale(1)}
+.slide::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(9,12,20,.86) 0%,rgba(9,12,20,.6) 42%,rgba(9,12,20,.12) 78%),linear-gradient(0deg,rgba(9,12,20,.55) 0%,rgba(9,12,20,0) 38%)}
+.slide-inner{position:relative;z-index:2;height:100%;display:flex;align-items:center;padding-bottom:56px}
+.slide-copy{max-width:640px}
+.kicker{display:inline-flex;align-items:center;gap:10px;font-size:14px;font-weight:500;color:#f3c983;margin-bottom:20px}
+.kicker::before{content:"";width:24px;height:1px;background:#f3c983}
+.slide h1,.slide .h1{font-family:var(--serif);font-size:64px;line-height:1.04;letter-spacing:-.02em;font-weight:400;color:#fff}
+.slide .lead{margin-top:20px;color:rgba(255,255,255,.84);font-size:19px;max-width:34rem}
+.hero-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:36px}
+.btn-light{background:#fff;color:var(--text)}
+.btn-light:hover{background:#efe9df}
+.btn-ghost{background:transparent;border-color:rgba(255,255,255,.55);color:#fff}
+.btn-ghost:hover{background:rgba(255,255,255,.1);border-color:#fff}
+.slide .ph-tools{top:20px;right:20px}
+.score{position:absolute;right:var(--pad);bottom:112px;z-index:2;background:var(--card);color:var(--text);border-radius:16px;padding:20px 24px;min-width:220px;box-shadow:0 12px 32px rgba(0,0,0,.22)}
+.score .big{font-family:var(--serif);font-size:48px;line-height:1;font-variant-numeric:tabular-nums}
+.score .big small{font-size:20px;color:var(--muted)}
+.score .who{font-size:15px;font-weight:500;margin-top:10px}
+.score .meta{font-size:13px;color:var(--muted)}
+.score-wrap{position:absolute;inset:0;z-index:2;pointer-events:none}
+.score-wrap .wrap{position:relative;height:100%}
+.score-wrap .score{pointer-events:auto}
+.slide-ctrl{position:absolute;left:0;right:0;bottom:32px;z-index:3;pointer-events:none}
+.slide-ctrl .wrap{display:flex;align-items:center;gap:16px}
+.dots{display:flex;gap:8px;pointer-events:auto}
+.dots button{width:32px;height:3px;padding:0;border:0;border-radius:2px;background:rgba(255,255,255,.35);transition:background-color .2s var(--ease)}
+.dots button.on{background:#fff}
+.counter{color:rgba(255,255,255,.7);font-size:13px;font-variant-numeric:tabular-nums;pointer-events:none}
+.arrows{margin-left:auto;display:flex;gap:8px;pointer-events:auto}
+.arrows button{width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:transparent;color:#fff;display:flex;align-items:center;justify-content:center;transition:background-color .16s var(--ease),border-color .16s var(--ease)}
+.arrows button:hover{background:rgba(255,255,255,.12);border-color:#fff}
+.round-btn{width:40px;height:40px;border-radius:50%;border:1px solid var(--line-strong);background:var(--card);display:flex;align-items:center;justify-content:center;transition:background-color .16s var(--ease)}
+.round-btn:hover{background:var(--raised)}
+.slide-edit{display:none;gap:8px;pointer-events:auto}
+
+/* Highlights */
+.highlights{padding:0;background:var(--card);border-bottom:1px solid var(--line)}
+.hl-grid{display:grid;grid-template-columns:repeat(4,1fr)}
+.hl{display:flex;gap:16px;align-items:flex-start;padding:28px 24px}
+.hl+.hl{border-left:1px solid var(--line)}
+.hl:first-child{padding-left:0}
+.hl .ic{width:44px;height:44px;border-radius:12px;background:var(--brand-soft);color:var(--brand);display:flex;align-items:center;justify-content:center;flex:none}
+.hl .ic .ico{width:20px;height:20px}
+.hl b{display:block;font-weight:500;font-size:16px;line-height:1.35}
+.hl span{display:block;font-size:14px;color:var(--muted);margin-top:2px}
+
+/* Top bar */
+.topbar{background:color-mix(in srgb,var(--brand) 30%,#0b0d14);color:rgba(255,255,255,.78);font-size:13px}
+.topbar .wrap{display:flex;align-items:center;gap:24px;height:36px}
+.topbar a{color:inherit;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.topbar a:hover{color:#fff}
+.topbar .ico{width:14px;height:14px}
+.topbar .right{margin-left:auto;display:flex;gap:24px}
+.topbar .pill{color:#f3c983}
+
+/* Lightbox */
+.lightbox{position:fixed;inset:0;z-index:75;display:none;align-items:center;justify-content:center;background:rgba(9,10,14,.92);padding:56px 16px}
+.lightbox.open{display:flex}
+.lightbox img{max-width:min(1400px,100%);max-height:100%;object-fit:contain;border-radius:8px}
+.lightbox button{position:absolute;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;display:flex;align-items:center;justify-content:center}
+.lightbox .lb-close{top:16px;right:16px}
+.lightbox .lb-prev{left:16px;top:50%;transform:translateY(-50%)}
+.lightbox .lb-next{right:16px;top:50%;transform:translateY(-50%)}
+.gallery-grid .ph img{cursor:zoom-in;transition:transform .5s var(--ease)}
+.gallery-grid .ph:hover img{transform:scale(1.03)}
+body.editing .gallery-grid .ph img{cursor:default}
+
+.ph.broken{background:var(--raised)}
+
+/* About */
+.about-grid{display:grid;grid-template-columns:1fr 300px;gap:48px;align-items:start}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:32px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{position:relative;height:44px;padding:0 16px;border:0;background:none;color:var(--text-2);font-size:15px;font-weight:500;white-space:nowrap;transition:color .16s var(--ease)}
+.tab:hover{color:var(--text)}
+.tab[aria-selected=true]{color:var(--text)}
+.tab[aria-selected=true]::after{content:"";position:absolute;left:12px;right:12px;bottom:-1px;height:2px;border-radius:2px;background:var(--brand)}
+.about-panel{display:grid;grid-template-columns:320px 1fr;gap:40px;align-items:start}
+.about-panel .ph{aspect-ratio:4/3.2;border-radius:16px}
+.about-panel.nophoto{grid-template-columns:1fr}
+.about-panel p{color:var(--text-2);font-size:17px;line-height:1.7}
+.about-panel .btn{margin-top:24px}
+.side-links{display:grid;gap:12px}
+.side-link{display:flex;align-items:center;gap:16px;height:72px;padding:0 20px;border:1px solid var(--line);border-radius:14px;background:var(--card);text-decoration:none;font-weight:500;transition:background-color .16s var(--ease),border-color .16s var(--ease)}
+.side-link:hover{border-color:var(--line-strong);background:#fff}
+.side-link .ic{width:40px;height:40px;border-radius:10px;background:var(--brand-soft);color:var(--brand);display:flex;align-items:center;justify-content:center}
+.side-link small{display:block;font-weight:400;font-size:13px;color:var(--muted);line-height:1.3}
+.side-link>.ico:last-child{margin-left:auto;color:var(--muted)}
+
+/* Programmes */
+.programmes{background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.prog-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.prog{display:flex;flex-direction:column}
+.prog .ph{aspect-ratio:4/3;border-radius:14px;margin-bottom:20px}
+.prog .grades{font-size:14px;color:var(--brand);font-weight:500;margin-bottom:4px}
+.prog p{color:var(--text-2);margin-top:8px;font-size:15px}
+
+/* Numbers */
+.numbers{position:relative;padding:0;color:#fff;background:color-mix(in srgb,var(--brand) 38%,#0b0d14);overflow:hidden}
+.numbers>.ph{position:absolute;inset:0;background:none}
+.numbers>.ph::after{content:"";position:absolute;inset:0;background:rgba(14,20,34,.72)}
+.numbers>.ph.empty::after{display:none}
+.numbers>.ph .ph-tools{z-index:5}
+body.editing .numbers>.ph.empty{border-color:rgba(255,255,255,.2)}
+.numbers .wrap{pointer-events:none}
+.numbers .wrap>*{pointer-events:auto}
+.numbers .wrap{position:relative;z-index:2;padding-top:80px;padding-bottom:80px}
+.numbers .chapter{color:rgba(255,255,255,.66)}
+.numbers .chapter b{color:var(--gold)}
+.numbers .chapter::after{background:rgba(255,255,255,.24)}
+.numbers h2{color:#fff}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));margin-top:48px;border-top:1px solid rgba(255,255,255,.16)}
+.stat{position:relative;padding:24px 24px 0 0}
+.stat+.stat{padding-left:24px;border-left:1px solid rgba(255,255,255,.16)}
+.stat .n{font-family:var(--serif);font-size:44px;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat .l{margin-top:8px;font-size:15px;color:rgba(255,255,255,.72)}
+.stat-del{display:none;position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:6px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.3);color:#fff;align-items:center;justify-content:center}
+.stat-del .ico{width:14px;height:14px}
+.stat-add{display:none;align-items:center;justify-content:center;gap:8px;min-height:96px;margin:24px 0 0 24px;border:1.5px dashed rgba(255,255,255,.3);border-radius:12px;background:none;color:#fff;font-weight:500}
+.admit{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-top:64px;padding:28px 32px;border-radius:16px;background:var(--card);color:var(--text)}
+.admit .yr{font-family:var(--serif);font-size:28px;line-height:1.2}
+.admit p{color:var(--text-2);margin-top:4px;font-size:15px}
+.admit .hero-cta{margin:0}
+
+/* Achievements */
+.ach-grid{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:24px}
+.ach{position:relative;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.ach .ph{aspect-ratio:4/3}
+.ach:first-child .ph{aspect-ratio:auto;flex:1;min-height:240px}
+.ach-body{padding:20px 24px 24px}
+.ach-body .tag{font-size:13px;font-weight:500;color:var(--brand);margin-bottom:6px}
+.ach-body p{color:var(--text-2);font-size:15px;margin-top:6px}
+.card-del{display:none;position:absolute;top:8px;left:8px;z-index:4;height:32px;padding:0 10px;align-items:center;gap:6px;border-radius:8px;border:1px solid var(--line);background:rgba(253,251,247,.94);color:#b42318;font-size:13px;font-weight:500}
+.card-del .ico{width:16px;height:16px}
+
+/* Facilities */
+.fac-banner{aspect-ratio:21/7;border-radius:20px;margin-bottom:40px}
+.fac-panel{display:grid;grid-template-columns:1fr 1.4fr;gap:48px;align-items:start}
+.fac-panel h3{font-family:var(--serif);font-size:28px;font-weight:500;line-height:1.2}
+.fac-panel p{color:var(--text-2);margin-top:16px;font-size:17px;line-height:1.7}
+.fac-facts{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px;padding-top:24px;border-top:1px solid var(--line)}
+.fac-facts div{font-size:14px;color:var(--muted)}
+.fac-facts b{display:block;font-family:var(--serif);font-weight:500;font-size:28px;color:var(--text);line-height:1.1;font-variant-numeric:tabular-nums}
+.photo-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.photo-grid .ph{aspect-ratio:4/3;border-radius:12px}
+.photo-grid .ph:first-child{grid-column:1/-1;aspect-ratio:16/8}
+
+/* Uniforms */
+.uni-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:40px}
+.uni-strip .ph{aspect-ratio:1;border-radius:12px}
+.uni-cols{display:grid;grid-template-columns:1fr 1fr;gap:48px}
+.uni-cols h3{display:flex;align-items:center;justify-content:space-between;font-size:15px;color:var(--muted);font-weight:500;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.uni-list{list-style:none;margin:0;padding:0}
+.uni-list li{display:flex;align-items:baseline;gap:16px;padding:14px 0;border-bottom:1px solid var(--line);font-size:15px}
+.uni-list .grade{flex:0 0 112px;color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums}
+.uni-list .item{flex:1}
+.li-del{display:none;width:28px;height:28px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:#b42318;align-items:center;justify-content:center;align-self:center}
+.li-del .ico{width:14px;height:14px}
+.li-add{display:none;margin-top:12px}
+
+/* Gallery */
+.gallery-grid{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:200px;grid-auto-flow:dense;gap:12px}
+.gallery-grid .ph{border-radius:12px}
+.gallery-grid .ph:nth-child(8n+1){grid-column:span 2;grid-row:span 2}
+.gallery-grid .ph:nth-child(8n+6){grid-column:span 2}
+.gallery-grid .ph-add{min-height:0}
+
+/* Careers */
+.careers{padding:0 0 96px}
+.careers-card{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:24px;align-items:stretch}
+.careers-card>div:first-child{padding-right:24px}
+.role{display:flex;flex-direction:column;justify-content:space-between;gap:24px;padding:24px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+.role p{color:var(--text-2);font-size:15px;margin-top:6px}
+
+/* Map */
+.visit{background:var(--card);border-top:1px solid var(--line);padding-bottom:0}
+.map-wrap{position:relative;margin-top:40px;height:480px;border-top:1px solid var(--line);background:var(--raised)}
+.map-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.map-card{position:absolute;z-index:2;top:32px;right:max(var(--pad),calc((100vw - var(--wrap))/2 + var(--pad)));width:340px;padding:24px;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.08)}
+.map-card h3{font-family:var(--serif);font-size:22px}
+.map-card address{font-style:normal;color:var(--text-2);margin-top:8px;font-size:15px;line-height:1.6}
+.map-card .row{display:flex;align-items:center;gap:8px;margin-top:16px;font-size:15px}
+.map-card .row .ico{color:var(--muted)}
+.map-card .coords{margin-top:16px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.map-card .actions{display:flex;gap:8px;margin-top:20px}
+.map-card .actions .btn{flex:1}
+.loc-edit{display:none;margin-top:20px;padding-top:20px;border-top:1px solid var(--line)}
+.loc-edit .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.loc-edit .field{margin-top:12px}
+.loc-edit .hint{font-size:13px;color:var(--muted);margin-top:6px}
+.loc-edit .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.loc-edit .msg{font-size:13px;margin-top:8px;min-height:20px;color:var(--text-2)}
+.loc-edit .msg.err{color:#b42318}
+
+/* Footer */
+.foot{background:#13110e;color:rgba(255,255,255,.66);font-size:14px}
+.foot a{color:rgba(255,255,255,.66);text-decoration:none;transition:color .16s var(--ease)}
+.foot a:hover{color:#fff}
+.foot-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1.2fr;gap:40px;padding-top:64px;padding-bottom:48px}
+.foot-grid>div{display:flex;flex-direction:column;gap:10px}
+.foot h4{margin:0 0 6px;font-size:14px;font-weight:500;color:#fff}
+.foot-name{font-family:var(--serif);font-size:24px;color:#fff}
+.foot address{font-style:normal;line-height:1.6}
+.foot .social{display:flex;gap:4px;margin-top:8px;margin-left:-8px}
+.foot .social a{color:rgba(255,255,255,.66)}
+.foot .social a:hover{background:rgba(255,255,255,.08);color:#fff}
+.foot-bottom{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;padding-top:20px;padding-bottom:20px;border-top:1px solid rgba(255,255,255,.1);font-size:13px}
+.foot-bottom .credit{margin-left:auto}
+
+/* Social rail */
+.rail{position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:30;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-right:0;border-radius:12px 0 0 12px;padding:4px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.rail a,.foot .social a{width:40px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:8px;color:var(--text-2);transition:background-color .16s var(--ease),color .16s var(--ease)}
+.rail a:hover{background:var(--raised);color:var(--text)}
+
+/* Modal */
+.modal{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;padding:16px}
+.modal.open{display:flex}
+.modal-bg{position:absolute;inset:0;background:rgba(20,18,15,.45)}
+.modal-box{position:relative;width:min(520px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--card);border-radius:20px;padding:28px;animation:rise .3s var(--ease)}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.modal-box h2{font-size:28px}
+.modal-box .lead{font-size:15px;margin-top:6px}
+.modal-close{position:absolute;top:16px;right:16px}
+.form{display:grid;gap:16px;margin-top:24px}
+.form .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-done{display:none;text-align:left;padding:8px 0}
+.form-done h3{font-family:var(--serif);font-size:24px}
+.form-done p{color:var(--text-2);margin-top:8px}
+
+/* Edit mode */
+.edit-fab{position:fixed;right:16px;bottom:16px;z-index:50;display:flex;align-items:center;gap:8px;height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line-strong);background:var(--card);font-size:14px;font-weight:500;box-shadow:0 8px 24px rgba(0,0,0,.08)}
+.edit-fab:hover{background:#fff}
+.edit-bar{position:fixed;left:16px;right:16px;bottom:16px;z-index:55;display:none;align-items:center;gap:12px;flex-wrap:wrap;max-width:980px;margin:0 auto;padding:12px 12px 12px 20px;background:#1f1b16;color:#efe9de;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.18);font-size:14px}
+.edit-bar .note{flex:1;min-width:200px;color:#aaa398}
+.edit-bar .note b{color:#efe9de;font-weight:500}
+.edit-bar button,.edit-bar label.b{display:inline-flex;align-items:center;gap:4px;height:36px;padding:0 12px;border-radius:8px;border:1px solid rgba(239,233,222,.16);background:#262421;color:#efe9de;font-size:13px;font-weight:500;cursor:pointer}
+.edit-bar button:hover,.edit-bar label.b:hover{background:#302d29}
+.edit-bar .done{background:#efe9de;color:#1f1b16;border-color:#efe9de}
+.edit-bar .done:hover{background:#fff}
+.edit-bar input[type=color]{width:22px;height:22px;padding:0;border:0;background:none;cursor:pointer}
+.edit-bar .ico{width:16px;height:16px;margin-right:2px}
+body.editing .edit-fab{display:none}
+body.editing .edit-bar{display:flex}
+body.editing{padding-bottom:96px}
+body.editing [data-text],body.editing [data-num]{outline:1px dashed rgba(31,61,122,.35);outline-offset:3px;border-radius:2px;cursor:text}
+body.editing .numbers [data-text],body.editing .numbers [data-num],body.editing .nav-row [data-text],body.editing .slide-copy [data-text]{outline-color:rgba(255,255,255,.4)}
+body.editing [data-text]:focus,body.editing [data-num]:focus{outline:2px solid var(--brand)}
+body.editing .ph-tools{display:flex}
+body.editing .ph.empty{display:flex;align-items:center;justify-content:center;background:transparent;border:1.5px dashed var(--line-strong)}
+body.editing .ph-add,body.editing .stat-del,body.editing .stat-add,body.editing .card-del,body.editing .li-del,body.editing .slide-edit{display:flex}
+body.editing .li-add{display:inline-flex}
+body.editing .loc-edit{display:block}
+.toast{position:fixed;left:50%;bottom:96px;z-index:80;transform:translate(-50%,8px);opacity:0;max-width:min(520px,calc(100vw - 32px));padding:12px 16px;border-radius:10px;background:#1f1b16;color:#efe9de;font-size:14px;transition:opacity .2s var(--ease),transform .2s var(--ease);pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* Load entrance */
+.hero .slide.active .slide-copy>*{animation:rise .7s var(--ease) both}
+.hero .slide.active .slide-copy>*:nth-child(2){animation-delay:.06s}
+.hero .slide.active .slide-copy>*:nth-child(3){animation-delay:.12s}
+.hero .slide.active .slide-copy>*:nth-child(4){animation-delay:.18s}
+
+/* Responsive */
+@media (max-width:1080px){
+  .nav-row,.head-actions .hide-md{display:none}
+  .menu-btn{display:flex}
+  .head-actions{gap:12px}
+  .slide h1,.slide .h1{font-size:52px}
+  .hl-grid{grid-template-columns:1fr 1fr}
+  .hl:nth-child(3){padding-left:0;border-left:0}
+  .hl:nth-child(n+3){border-top:1px solid var(--line)}
+  .topbar .hide-md{display:none}
+  .about-grid{grid-template-columns:1fr}
+  .side-links{grid-template-columns:repeat(3,1fr)}
+  .careers-card{grid-template-columns:1fr 1fr}
+  .careers-card>div:first-child{grid-column:1/-1;padding:0}
+  .foot-grid{grid-template-columns:1fr 1fr}
+}
+@media (max-width:760px){
+  :root{--pad:20px}
+  html{scroll-padding-top:80px}
+  section{padding:64px 0}
+  h2{font-size:30px}
+  .lead{font-size:16px}
+  .head-row{height:64px;gap:12px}
+  .brand-mark{width:38px;height:45px}
+  .brand-name{font-size:18px}
+  .brand-sub{display:none}
+  .hide-sm{display:none}
+  .slides{height:min(680px,calc(100svh - 64px));min-height:560px}
+  .slide::after{background:linear-gradient(0deg,rgba(9,12,20,.92) 0%,rgba(9,12,20,.7) 45%,rgba(9,12,20,.2) 80%,rgba(9,12,20,.35) 100%)}
+  .slide-inner{align-items:flex-end;padding-bottom:88px}
+  .slide h1,.slide .h1{font-size:38px;line-height:1.08}
+  .slide .lead{margin-top:14px;font-size:16px}
+  .kicker{margin-bottom:12px}
+  .hero-cta{margin-top:24px}
+  .hero-cta .btn{flex:1}
+  .score{right:auto;left:var(--pad);top:20px;bottom:auto;padding:12px 16px;min-width:0;border-radius:12px}
+  .score .big{font-size:28px}
+  .score .big small{font-size:15px}
+  .score .who{font-size:13px;margin-top:4px}
+  .score .meta{display:none}
+  .slide .ph-tools{top:auto;bottom:140px}
+  .slide-ctrl{bottom:28px}
+  .counter{display:none}
+  .arrows button{width:40px;height:40px}
+  .topbar{display:none}
+  .hl-grid{grid-template-columns:1fr 1fr}
+  .hl{flex-direction:column;gap:12px;padding:20px 12px 20px 16px}
+  .hl:nth-child(odd){padding-left:0}
+  .hl:nth-child(3){border-left:0}
+  .hl b{font-size:15px}
+  .hl span{font-size:13px}
+  .sec-head{flex-direction:column;align-items:flex-start;margin-bottom:28px}
+  .about-panel{grid-template-columns:1fr;gap:24px}
+  .side-links{grid-template-columns:1fr}
+  .prog-grid,.ach-grid,.uni-cols,.fac-panel,.careers-card{grid-template-columns:1fr}
+  .fac-panel{gap:28px}
+  .fac-banner{aspect-ratio:16/9;border-radius:14px;margin-bottom:28px}
+  .ach:first-child .ph{aspect-ratio:4/3;flex:none;min-height:0}
+  .numbers .wrap{padding-top:64px;padding-bottom:64px}
+  .stats{grid-template-columns:1fr 1fr}
+  .stat,.stat+.stat{padding:20px 16px 20px 0;border-left:0;border-bottom:1px solid rgba(255,255,255,.16)}
+  .stat:nth-child(even){padding-left:16px;border-left:1px solid rgba(255,255,255,.16)}
+  .stat .n{font-size:34px}
+  .stat-add{margin:16px 0 0}
+  .admit{flex-direction:column;align-items:stretch;padding:24px;margin-top:40px}
+  .admit .hero-cta .btn{flex:1}
+  .uni-strip{grid-template-columns:repeat(2,1fr);gap:8px}
+  .uni-list .grade{flex-basis:88px}
+  .gallery-grid{grid-template-columns:1fr 1fr;grid-auto-rows:140px}
+  .careers{padding-bottom:64px}
+  .map-wrap{height:auto;display:flex;flex-direction:column-reverse;background:none;border:0}
+  .map-wrap iframe{position:relative;height:340px}
+  .map-card{position:relative;top:auto;right:auto;width:auto;margin:0 var(--pad) 24px;box-shadow:none}
+  .rail{display:none}
+  .foot-grid{grid-template-columns:1fr 1fr;gap:32px 24px;padding-top:48px}
+  .foot-brand{grid-column:1/-1}
+  .foot-grid>div:last-child{grid-column:1/-1}
+  .foot-bottom .credit{margin-left:0;width:100%}
+  .gallery-grid .ph:not(:first-child) .ph-tools .t,.uni-strip .ph-tools .t{display:none}
+  .edit-bar{left:8px;right:8px;bottom:8px;padding:8px;gap:6px;flex-wrap:nowrap;justify-content:space-between}
+  .edit-bar .note,.edit-bar .lbl{display:none}
+  .edit-bar button,.edit-bar label.b{padding:0 10px}
+  body.editing{padding-bottom:72px}
+  .toast{bottom:72px}
+  .modal-box{padding:24px 20px}
+  .form .two{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+
+<a class="sr" href="#main">Skip to content</a>
+
+<div class="topbar" id="topbar"></div>
+<header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand" href="#top" aria-label="Home">
+      <svg class="brand-mark" viewBox="0 0 44 52" role="img" aria-label="Demo School crest">
+        <path d="M22 1.5 42 7.2V26c0 12.6-8.6 20.6-20 24.6C10.6 46.6 2 38.6 2 26V7.2z" fill="var(--brand)"/>
+        <path d="M22 5 38.8 9.8V26c0 10.6-7 17.4-16.8 21C12.2 43.4 5.2 36.6 5.2 26V9.8z" fill="none" stroke="#e3a03a" stroke-width=".9"/>
+        <path d="M14.5 13.2c2.6-.9 5-.6 7.5.9 2.5-1.5 4.9-1.8 7.5-.9v6c-2.6-.9-5-.6-7.5.9-2.5-1.5-4.9-1.8-7.5-.9z" fill="#e3a03a"/>
+        <path d="M22 14.1v6" stroke="var(--brand)" stroke-width=".8"/>
+        <text x="22" y="31.5" text-anchor="middle" font-family="Figtree,system-ui,sans-serif" font-weight="600" font-size="9.6" letter-spacing=".4" fill="#fff">DEMO</text>
+        <text x="22" y="39.6" text-anchor="middle" font-family="Figtree,system-ui,sans-serif" font-weight="500" font-size="6.2" letter-spacing=".6" fill="#e3a03a">SCHOOL</text>
+      </svg>
+      <span style="min-width:0">
+        <span class="brand-name" data-text="school.name"></span>
+        <span class="brand-sub" data-text="school.tagline"></span>
+      </span>
+    </a>
+    <div class="head-actions">
+      <a class="link hide-md" href="#visit">Contact</a>
+      <a class="link hide-md" href="portal.html">Portal login</a>
+      <button class="btn btn-secondary btn-sm hide-md" data-act="modal" data-mode="enquiry">Admission enquiry</button>
+      <button class="btn btn-primary btn-sm" style="gap:0" data-act="modal" data-mode="apply">Apply<span class="hide-sm">&nbsp;online</span></button>
+      <button class="menu-btn" aria-label="Open menu" data-act="drawer"><svg class="ico" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    </div>
+  </div>
+  <div class="nav-row">
+    <div class="wrap">
+      <ul class="nav" id="nav"></ul>
+    </div>
+  </div>
+</header>
+
+<div class="drawer" id="drawer" aria-hidden="true">
+  <div class="drawer-bg" data-act="drawer-close"></div>
+  <div class="drawer-panel" role="dialog" aria-label="Menu">
+    <div class="drawer-top">
+      <span style="font-weight:500">Menu</span>
+      <button class="round-btn" aria-label="Close menu" data-act="drawer-close"><svg class="ico" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <nav id="drawer-nav"></nav>
+    <div class="stack">
+      <button class="btn btn-primary" data-act="modal" data-mode="apply">Apply online</button>
+      <button class="btn btn-secondary" data-act="modal" data-mode="enquiry">Admission enquiry</button>
+      <a class="btn btn-secondary" href="portal.html">Parent and staff portal</a>
+    </div>
+  </div>
+</div>
+
+<main id="main">
+  <span id="top"></span>
+  <section class="hero" aria-roledescription="carousel" aria-label="Highlights">
+    <div class="slides" id="slides"></div>
+  </section>
+
+  <section class="highlights" aria-label="At a glance">
+    <div class="wrap hl-grid" id="hl-grid"></div>
+  </section>
+
+  <section id="about" aria-labelledby="about-h">
+    <div class="wrap about-grid">
+      <div>
+        <div class="chapter"><b>01</b>About us</div>
+        <div class="tabs" role="tablist" id="about-tabs"></div>
+        <div id="about-panel"></div>
+      </div>
+      <div class="side-links" id="side-links"></div>
+    </div>
+  </section>
+
+  <section class="programmes" id="programmes">
+    <div class="wrap">
+      <div class="sec-head"><div><div class="chapter"><b>02</b>Programmes</div><h2 data-text="programmesTitle"></h2></div></div>
+      <div class="prog-grid" id="prog-grid"></div>
+    </div>
+  </section>
+
+  <section class="numbers" id="numbers"></section>
+
+  <section id="achievements">
+    <div class="wrap">
+      <div class="sec-head"><div><div class="chapter"><b>04</b>Achievements</div><h2 data-text="achTitle"></h2></div></div>
+      <div class="ach-grid" id="ach-grid"></div>
+    </div>
+  </section>
+
+  <section id="facilities" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head"><div><div class="chapter"><b>05</b>Facilities</div><h2 data-text="facTitle"></h2><p class="lead" data-text="facLead"></p></div></div>
+      <div id="fac-banner"></div>
+      <div class="tabs" role="tablist" id="fac-tabs"></div>
+      <div id="fac-panel"></div>
+    </div>
+  </section>
+
+  <section id="uniforms" class="programmes">
+    <div class="wrap">
+      <div class="sec-head"><div><div class="chapter"><b>06</b>Uniforms</div><h2 data-text="uniTitle"></h2></div></div>
+      <div class="uni-strip" id="uni-strip"></div>
+      <div class="tabs" role="tablist" id="uni-tabs"></div>
+      <div id="uni-panel"></div>
+    </div>
+  </section>
+
+  <section id="gallery">
+    <div class="wrap">
+      <div class="sec-head"><div><div class="chapter"><b>07</b>Gallery</div><h2 data-text="galTitle"></h2></div></div>
+      <div class="gallery-grid" id="gallery-grid"></div>
+    </div>
+  </section>
+
+  <section class="careers" id="careers">
+    <div class="wrap careers-card">
+      <div><div class="chapter"><b>08</b>Careers</div><h2 data-text="careersTitle"></h2><p class="lead" data-text="careersLead"></p></div>
+      <div class="role"><div><h3>Teaching roles</h3><p>Pre-primary to Class 10, all subjects</p></div><button class="btn btn-secondary" data-act="modal" data-mode="teach">Apply to teach</button></div>
+      <div class="role"><div><h3>Non-teaching roles</h3><p>Administration, transport, labs and hostel</p></div><button class="btn btn-secondary" data-act="modal" data-mode="staff">Apply for a role</button></div>
+    </div>
+  </section>
+
+  <section class="visit" id="visit">
+    <div class="wrap"><div class="chapter"><b>09</b>Visit us</div><h2 data-text="visitTitle"></h2></div>
+    <div class="map-wrap" id="map-wrap"></div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-grid">
+    <div class="foot-brand">
+      <div class="foot-name" data-text="school.name"></div>
+      <p data-text="school.tagline"></p>
+      <address data-text="location.address" style="white-space:pre-line"></address>
+      <div class="social" id="foot-social"></div>
+    </div>
+    <div><h4>School</h4><a href="#about">About us</a><a href="#programmes">Programmes</a><a href="#facilities">Facilities</a><a href="#achievements">Achievements</a><a href="#gallery">Gallery</a></div>
+    <div><h4>Admissions</h4><a href="#" data-act="modal" data-mode="apply">Apply online</a><a href="#" data-act="modal" data-mode="enquiry">Admission enquiry</a><a href="#uniforms">Uniforms</a><a href="#careers">Careers</a><a href="portal.html">Parent and staff portal</a></div>
+    <div><h4>Contact</h4><span data-text="location.phone"></span><span data-text="school.email"></span><span data-text="school.hours"></span><a href="#visit">Find us on the map</a></div>
+  </div>
+  <div class="wrap foot-bottom">
+    <span>© <span id="yr"></span> <span data-text="school.name"></span></span>
+    <a href="#" data-act="modal" data-mode="terms">Terms and conditions</a>
+    <a href="#" data-act="modal" data-mode="privacy">Privacy policy</a>
+    <span class="credit">Website by United Echoes</span>
+  </div>
+</footer>
+
+<div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-label="Photo viewer">
+  <img id="lb-img" alt="">
+  <button class="lb-close" data-act="lb-close" aria-label="Close"><svg class="ico" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+  <button class="lb-prev" data-act="lb-step" data-d="-1" aria-label="Previous photo"><svg class="ico" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
+  <button class="lb-next" data-act="lb-step" data-d="1" aria-label="Next photo"><svg class="ico" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+</div>
+
+<nav class="rail" id="rail" aria-label="Social media"></nav>
+
+<div class="modal" id="modal" aria-hidden="true">
+  <div class="modal-bg" data-act="modal-close"></div>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modal-h">
+    <button class="round-btn modal-close" aria-label="Close" data-act="modal-close"><svg class="ico" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<button class="edit-fab" data-act="edit-on"><svg class="ico" viewBox="0 0 24 24"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>Edit demo</button>
+<div class="edit-bar" role="toolbar" aria-label="Demo editor">
+  <span class="note"><b>Editing</b> · Tap any text to change it. Use the buttons on photos to replace or delete them.</span>
+  <label class="b" title="Brand colour"><span class="lbl">Colour</span> <input type="color" id="brand-color" value="#1f3d7a"></label>
+  <button data-act="export"><svg class="ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Save<span class="lbl">file</span></button>
+  <button data-act="import"><svg class="ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>Load<span class="lbl">file</span></button>
+  <button data-act="reset"><svg class="ico" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.7 2.7L3 8M3 3v5h5"/></svg>Reset</button>
+  <button class="done" data-act="edit-off">Done</button>
+</div>
+<input type="file" id="file-in" accept="image/*" hidden>
+<input type="file" id="json-in" accept="application/json,.json" hidden>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* =========================================================
+   Demo content. Everything here can also be changed in the
+   page with "Edit demo". Photos: img can be a web link or a
+   file path such as "images/campus.jpg".
+   ========================================================= */
+/* Free stock photos from Pexels, used for the demo only. Replace with the school's own photos before launch. */
+function px(id, w = 1200) { return `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=${w}`; }
+
+const DEFAULTS = {
+  brand: "#1f3d7a",
+  school: { name: "UE Demo School", tagline: "Nursery to Class 10 · ICSE and CBSE", email: "admissions@uedemoschool.in", hours: "Monday to Saturday, 8:00 am to 3:30 pm" },
+  highlights: [["ICSE and CBSE", "Two boards on one campus"], ["Nursery to Class 10", "Classes of 30 students"], ["Smart classrooms", "From Class 1 onwards"], ["Safe transport", "GPS-tracked buses on every route"]],
+  hero: [
+    { kicker: "Admissions 2027–28", title: "Admissions are open for 2027–28", text: "Nursery to Class 10, ICSE and CBSE. Book a campus visit or finish the application online in about ten minutes.", cta: "Apply online", photo: { img: px(33852222, 2000) }, score: null },
+    { kicker: "Class 10 results 2026", title: "Our best Class 10 board results so far", text: "Every student in the 2026 batch passed, and 212 scored above 90 percent across ICSE and CBSE.", cta: "See achievements", photo: { img: px(3231358, 2000) }, score: { mark: "597", of: "600", name: "Student name", meta: "ICSE · Class 10, 2026" } },
+    { kicker: "Student life", title: "A school day with room for books, sport and art", text: "Clubs, music, labs and a games period every day, so children find what they are good at early.", cta: "Explore facilities", photo: { img: px(13812360, 2000) }, score: null }
+  ],
+  about: [
+    { tab: "Who we are", text: "UE Demo School is a day and residential school that has taught children from nursery to Class 10 since 2001. We offer both the ICSE and CBSE curricula, keep classes to 30 students, and pair every class with a teacher who stays with them through the year.", photo: { img: px(18012456, 1200) } },
+    { tab: "Mission", text: "Give every child a strong base in reading, mathematics and science, and the confidence to speak, play and make things. We measure progress child by child, share it with parents every month, and adjust teaching when a student falls behind.", photo: { img: px(10638209, 1200) } },
+    { tab: "Management", text: "The school is led by its principal and an academic council of senior teachers and subject heads. A parent committee meets every term, and a full-time counsellor supports students and families.", photo: { img: px(22616347, 1200) } }
+  ],
+  programmesTitle: "One school from the first day to Class 10",
+  programmes: [
+    { id: "pre-primary", grades: "Nursery to UKG", title: "Pre-primary", text: "Play-based learning, early reading and numbers, with a teacher and an assistant in every room", photo: { img: px(8422262, 1200) } },
+    { id: "primary", grades: "Class 1 to 5", title: "Primary", text: "Strong foundations in language and mathematics, plus weekly science, art and computer lessons", photo: { img: px(18012462, 1200) } },
+    { id: "high-school", grades: "Class 6 to 10", title: "High school", text: "Subject teachers, lab work from Class 6, and board preparation with regular practice tests", photo: { img: px(40286202, 1200) } }
+  ],
+  numbersTitle: "UE Demo School in numbers",
+  numbersBg: { img: px(12444974, 2000) },
+  stats: [
+    { n: 25, label: "Years" }, { n: 2400, label: "Students" }, { n: 140, label: "Teachers" }, { n: 64, label: "Classrooms" },
+    { n: 12, label: "Acres of campus" }, { n: 18, label: "School buses" }
+  ],
+  admit: { year: "Admissions open for 2027–28", text: "Nursery to Class 9, ICSE and CBSE. Seats are limited in every class." },
+  achTitle: "Recent results and awards",
+  achievements: [
+    { tag: "Academics", title: "ICSE Class 10: top mark 597 of 600", text: "Five students scored above 95 percent this year", photo: { img: px(6345327, 1400) } },
+    { tag: "Co-curricular", title: "National science fair, 28 awards", text: "Student teams placed in design and robotics", photo: { img: px(40378000, 1200) } },
+    { tag: "Sports", title: "District karate championship", text: "Gold in team kata, silver in individual kata", photo: { img: px(36871440, 1200) } }
+  ],
+  facTitle: "Facilities that support a full school day",
+  facLead: "From the bus ride in the morning to evening study in the hostel, every part of the day is planned around students",
+  facBanner: { img: px(8926848, 2000) },
+  facilities: [
+    { tab: "Transportation", title: "Safe travel on every route", text: "A fleet of 40-seat buses with GPS tracking, a trained attendant on board, and pick-up times shared with parents by SMS.", facts: [["40", "seats per bus"], ["GPS", "live tracking"]], photos: [{ img: px(11940936, 1400) }, { img: px(8500353, 900) }, { img: px(8617515, 900) }] },
+    { tab: "Library", title: "A library for every age group", text: "Open shelves for every age group, a reading period each week, and a librarian who helps students choose books.", facts: [["8,000+", "books in the library"], ["Weekly", "reading period"]], photos: [{ img: px(10638209, 1400) }, { img: px(35551010, 900) }, { img: px(10638216, 900) }] },
+    { tab: "Sports", title: "Games every day", text: "Playgrounds, courts and coaches for football, athletics, kabaddi, karate and yoga.", facts: [["6", "sports coached"], ["Daily", "games period"]], photos: [{ img: px(36871440, 1400) }, { img: px(13812360, 900) }, { img: px(31220287, 900) }] },
+    { tab: "Labs", title: "Science labs from Class 6", text: "Separate physics, chemistry and biology labs, with lab work built into the timetable.", facts: [["3", "science labs"], ["Class 6", "lab work begins"]], photos: [{ img: px(40286202, 1400) }, { img: px(5427829, 900) }, { img: px(31864391, 900) }] },
+    { tab: "Hostel", title: "Residential campus", text: "Separate hostels for boys and girls, wardens on every floor, supervised evening study and home-style meals.", facts: [["24×7", "wardens on duty"], ["4", "meals a day"]], photos: [{ img: px(5137980, 1400) }, { img: px(35165103, 900) }, { img: px(12444974, 900) }] },
+    { tab: "Digital labs", title: "Computer labs and smart classes", text: "One computer per student in lab periods, and smart boards in every classroom from Class 1.", facts: [["1:1", "computers in lab"], ["Class 1", "smart classes"]], photos: [{ img: px(3747511, 1400) }, { img: px(6550173, 900) }, { img: px(5212340, 900) }] }
+  ],
+  uniTitle: "Our uniform depends on the curriculum",
+  uniPhotos: [{ img: px(6217466, 900) }, { img: px(40582290, 900) }, { img: px(40582292, 900) }, { img: px(39122603, 900) }],
+  uniforms: [
+    { tab: "ICSE", boys: [["Nursery – II", "Shorts and shirt, coffee check"], ["III – V", "Shorts and shirt, coffee check"], ["VI – X", "Trousers and shirt, coffee check"]], girls: [["Nursery – II", "Wrap frock, coffee check"], ["III – V", "Sailor dress, coffee check"], ["VI – X", "Salwar kameez, coffee check"]] },
+    { tab: "CBSE", boys: [["Nursery – II", "Shorts and shirt, navy check"], ["III – V", "Shorts and shirt, navy check"], ["VI – X", "Trousers and shirt, navy check"]], girls: [["Nursery – II", "Wrap frock, navy check"], ["III – V", "Pinafore, navy check"], ["VI – X", "Salwar kameez, navy check"]] }
+  ],
+  galTitle: "Life at school",
+  gallery: [{ img: px(33852222, 1400) }, { img: px(1720186, 900) }, { img: px(36871440, 900) }, { img: px(10638216, 900) }, { img: px(40286202, 900) }, { img: px(18012457, 900) }, { img: px(34195649, 900) }, { img: px(39122625, 900) }],
+  careersTitle: "Teach and work with us",
+  careersLead: "We hire teachers and staff through the year",
+  visitTitle: "Visit the campus",
+  location: { name: "UE Demo School", address: "Plot 14, Patia Main Road\nBhubaneswar, Odisha 751024", phone: "+91 98765 43210", lat: 20.3533, lng: 85.8193, zoom: 15 },
+  social: { youtube: "#", instagram: "#", x: "#", facebook: "#", playstore: "#", appstore: "#" }
+};
+
+const NAV = [
+  ["About us", "#about"], ["Pre-primary", "#pre-primary"], ["Primary", "#primary"], ["High school", "#high-school"],
+  ["Student life", "#gallery"], ["Facilities", "#facilities"], ["Uniforms", "#uniforms"], ["Gallery", "#gallery"],
+  ["Achievements", "#achievements"]
+];
+
+
+/* ---------- Icons ---------- */
+const I = {
+  left: '<path d="m15 18-6-6 6-6"/>', right: '<path d="m9 18 6-6-6-6"/>', down: '<path d="m6 9 6 6 6-6"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  pin: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+  phone: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>',
+  nav: '<path d="M3 11 22 2l-9 19-2-8-8-2z"/>',
+  ext: '<path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+  img: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>',
+  link: '<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
+  trash: '<path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  locate: '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>',
+  palette: '<circle cx="13.5" cy="6.5" r="1"/><circle cx="17.5" cy="10.5" r="1"/><circle cx="8.5" cy="7.5" r="1"/><circle cx="6.5" cy="12.5" r="1"/><path d="M12 2a10 10 0 0 0 0 20c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.4A5.6 5.6 0 0 0 22 9.8C22 5.5 17.5 2 12 2z"/>',
+  cap: '<path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>',
+  bag: '<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>',
+  youtube: '<path d="M2.5 17a24 24 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.6 49.6 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24 24 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.6 49.6 0 0 1-16.2 0A2 2 0 0 1 2.5 17"/><path d="m10 15 5-3-5-3z"/>',
+  instagram: '<rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/>',
+  x: '<path d="M4 4l11.7 16H20L8.3 4H4zM4 20l6.8-6.8M13.2 10.8 20 4"/>',
+  facebook: '<path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>',
+  playstore: '<path d="M5 3l14 9-14 9V3z"/>',
+  book: '<path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/>',
+  monitor: '<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',
+  bus: '<path d="M8 6v6M15 6v6M2 12h19.6M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/><circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/>',
+  shield: '<path d="M20 13c0 5-3.5 7.5-7.7 9a1 1 0 0 1-.6 0C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.2-2.7a1.2 1.2 0 0 1 1.6 0C14.5 3.8 17 5 19 5a1 1 0 0 1 1 1z"/>',
+  mail: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
+  clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  appstore: '<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/>'
+};
+const ic = (n, cls = "ico") => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
+
+/* ---------- State ---------- */
+const KEY = "ue-demo-school-v3";
+let BASE = clone(DEFAULTS), S = clone(DEFAULTS);
+let editing = false, heroIdx = 0, aboutIdx = 0, facIdx = 0, uniIdx = 0, timer = null;
+function clone(o) { return JSON.parse(JSON.stringify(o)); }
+function get(path) { return path.split(".").reduce((o, k) => (o == null ? o : o[k]), S); }
+function set(path, v) { const ks = path.split("."), last = ks.pop(); const o = ks.reduce((o, k) => o[k], S); o[last] = v; }
+function esc(s) { return String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+function fmt(n) { return Number(n || 0).toLocaleString("en-IN"); }
+function save(quiet) {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); return true; }
+  catch (e) { if (!quiet) toast("This browser's storage is full, so the change lasts until you reload. Use Save file to keep it."); return false; }
+}
+function toast(msg) { const t = document.getElementById("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 3600); }
+
+/* ---------- Photo slot ---------- */
+function photo(path, cls = "", listPath = null, idx = null) {
+  const p = get(path) || {};
+  const has = !!p.img;
+  const inner = p.img ? `<img src="${esc(p.img)}" alt="${esc(p.alt || "")}" ${cls.includes("eager") ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" onerror="this.parentNode.classList.add('broken');this.remove()">` : "";
+  const del = listPath != null ? `data-list="${listPath}" data-idx="${idx}"` : "";
+  const tools = `<div class="ph-tools">
+      <button data-act="ph-replace" data-path="${path}" aria-label="${has ? "Replace photo" : "Add photo"}">${ic("img")}<span class="t">${has ? "Replace" : "Add photo"}</span></button>
+      <button data-act="ph-link" data-path="${path}" aria-label="Use a photo link">${ic("link")}</button>
+      ${has || listPath != null ? `<button class="danger" data-act="ph-delete" data-path="${path}" ${del} aria-label="Delete photo">${ic("trash")}</button>` : ""}
+    </div>`;
+  return `<figure class="ph ${cls} ${has ? "" : "empty"}">${inner}${tools}</figure>`;
+}
+function addTile(listPath, label = "Add photo") { return `<button class="ph-add" data-act="ph-add" data-list="${listPath}">${ic("plus")}${label}</button>`; }
+
+/* ---------- Renderers ---------- */
+function renderHeader() {
+  document.getElementById("nav").innerHTML = NAV.map(([t, h]) => `<li><a href="${h}">${t}</a></li>`).join("") +
+    `<li><button aria-expanded="false" data-act="dd">Careers ${ic("down")}</button><ul class="dropdown" id="dd"><li><a href="#careers">Teaching roles</a></li><li><a href="#careers">Non-teaching roles</a></li></ul></li>`;
+  document.getElementById("drawer-nav").innerHTML = NAV.concat([["Careers", "#careers"], ["Contact", "#visit"]]).map(([t, h]) => `<a href="${h}" data-act="drawer-close">${t}</a>`).join("");
+  const soc = [["youtube", "YouTube"], ["instagram", "Instagram"], ["x", "X"], ["playstore", "Google Play"], ["appstore", "App Store"], ["facebook", "Facebook"]];
+  const links = soc.map(([k, n]) => `<a href="${esc(S.social[k] || "#")}" aria-label="${n}" target="_blank" rel="noopener">${ic(k)}</a>`).join("");
+  document.getElementById("rail").innerHTML = links;
+  document.getElementById("foot-social").innerHTML = links;
+}
+
+function renderHero() {
+  const n = S.hero.length;
+  if (heroIdx >= n) heroIdx = Math.max(0, n - 1);
+  const slides = S.hero.map((s, i) => `
+    <div class="slide ${i === heroIdx ? "active" : ""}" role="group" aria-roledescription="slide" aria-label="${i + 1} of ${n}" ${i === heroIdx ? "" : 'aria-hidden="true"'}>
+      ${photo(`hero.${i}.photo`, i === 0 ? "eager" : "")}
+      <div class="wrap slide-inner">
+        <div class="slide-copy">
+          <div class="kicker" data-text="hero.${i}.kicker"></div>
+          ${i === 0 ? `<h1 data-text="hero.${i}.title"></h1>` : `<h2 class="h1" data-text="hero.${i}.title"></h2>`}
+          <p class="lead" data-text="hero.${i}.text"></p>
+          <div class="hero-cta">
+            <button class="btn btn-light" data-act="hero-cta" data-i="${i}"><span data-text="hero.${i}.cta"></span></button>
+            <a class="btn btn-ghost" href="#visit">Visit the campus</a>
+          </div>
+        </div>
+      </div>
+      ${s.score ? `<div class="score-wrap"><div class="wrap"><div class="score"><div class="big"><span data-text="hero.${i}.score.mark"></span><small> / <span data-text="hero.${i}.score.of"></span></small></div><div class="who" data-text="hero.${i}.score.name"></div><div class="meta" data-text="hero.${i}.score.meta"></div></div></div></div>` : ""}
+    </div>`).join("");
+  document.getElementById("slides").innerHTML = `${slides}
+    <div class="slide-ctrl"><div class="wrap">
+      <div class="dots" role="tablist" aria-label="Choose slide">${S.hero.map((_, i) => `<button role="tab" aria-label="Slide ${i + 1}" aria-selected="${i === heroIdx}" class="${i === heroIdx ? "on" : ""}" data-act="go" data-i="${i}"></button>`).join("")}</div>
+      <span class="counter" id="counter">${String(heroIdx + 1).padStart(2, "0")} / ${String(n).padStart(2, "0")}</span>
+      <div class="slide-edit">
+        <button class="btn btn-secondary btn-sm" data-act="slide-add">${ic("plus")}Add slide</button>
+        ${n > 1 ? `<button class="btn btn-secondary btn-sm" style="color:#b42318" data-act="slide-del">${ic("trash")}Delete this slide</button>` : ""}
+      </div>
+      ${n > 1 ? `<div class="arrows"><button aria-label="Previous slide" data-act="prev">${ic("left")}</button><button aria-label="Next slide" data-act="next">${ic("right")}</button></div>` : ""}
+    </div></div>`;
+}
+function goSlide(i) {
+  const n = S.hero.length; heroIdx = (i + n) % n;
+  const c = document.getElementById("counter"); if (c) c.textContent = `${String(heroIdx + 1).padStart(2, "0")} / ${String(n).padStart(2, "0")}`;
+  document.querySelectorAll(".slide").forEach((s, k) => { s.classList.toggle("active", k === heroIdx); s.toggleAttribute("aria-hidden", k !== heroIdx); });
+  document.querySelectorAll(".dots button").forEach((b, k) => { b.classList.toggle("on", k === heroIdx); b.setAttribute("aria-selected", k === heroIdx); });
+}
+function autoplay() {
+  clearInterval(timer);
+  if (editing || S.hero.length < 2 || matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+  timer = setInterval(() => goSlide(heroIdx + 1), 7000);
+}
+
+function renderHighlights() {
+  const icons = ["shield", "cap", "monitor", "bus"];
+  document.getElementById("hl-grid").innerHTML = (S.highlights || []).map((h, i) => `<div class="hl"><span class="ic">${ic(icons[i % 4])}</span><div><b data-text="highlights.${i}.0"></b><span data-text="highlights.${i}.1"></span></div></div>`).join("");
+}
+function renderTopbar() {
+  document.getElementById("topbar").innerHTML = `<div class="wrap">
+    <a href="tel:${esc((S.location.phone || "").replace(/\s/g, ""))}">${ic("phone")}<span data-text="location.phone"></span></a>
+    <a href="mailto:${esc(S.school.email || "")}">${ic("mail")}<span data-text="school.email"></span></a>
+    <span class="hide-md" style="display:inline-flex;align-items:center;gap:6px">${ic("clock")}<span data-text="school.hours"></span></span>
+    <div class="right"><a class="pill" href="#numbers">Admissions open for 2027–28</a></div></div>`;
+}
+function renderAbout() {
+  document.getElementById("about-tabs").innerHTML = S.about.map((t, i) => `<button class="tab" role="tab" aria-selected="${i === aboutIdx}" data-act="tab" data-group="about" data-i="${i}"><span data-text="about.${i}.tab"></span></button>`).join("");
+  const t = S.about[aboutIdx], has = t.photo && t.photo.img;
+  document.getElementById("about-panel").innerHTML = `<div class="about-panel ${has || editing ? "" : "nophoto"}" role="tabpanel">
+    ${photo(`about.${aboutIdx}.photo`)}
+    <div><p data-text="about.${aboutIdx}.text"></p><a class="btn btn-secondary" href="#programmes">Read more</a></div></div>`;
+  document.getElementById("side-links").innerHTML = [
+    ["palette", "Student life", "Clubs, sport and art", "#gallery"],
+    ["cap", "Admissions", "Open for 2027–28", "#numbers"],
+    ["bag", "Careers", "Teaching and staff roles", "#careers"]
+  ].map(([i, t, s, h]) => `<a class="side-link" href="${h}"><span class="ic">${ic(i)}</span><span>${t}<small>${s}</small></span>${ic("right")}</a>`).join("");
+}
+
+function renderProgrammes() {
+  document.getElementById("prog-grid").innerHTML = S.programmes.map((p, i) => `
+    <article class="prog" id="${p.id}">${photo(`programmes.${i}.photo`)}
+      <div class="grades" data-text="programmes.${i}.grades"></div><h3 data-text="programmes.${i}.title"></h3><p data-text="programmes.${i}.text"></p></article>`).join("");
+}
+
+function renderNumbers() {
+  document.getElementById("numbers").innerHTML = `${photo("numbersBg")}
+    <div class="wrap">
+      <div class="chapter"><b>03</b>At a glance</div>
+      <h2 data-text="numbersTitle"></h2>
+      <div class="stats" id="stats">${S.stats.map((s, i) => `<div class="stat"><div class="n" data-num="stats.${i}.n" data-to="${s.n}">${fmt(s.n)}</div><div class="l" data-text="stats.${i}.label"></div>
+        <button class="stat-del" data-act="stat-del" data-i="${i}" aria-label="Delete figure">${ic("trash")}</button></div>`).join("")}
+        <button class="stat-add" data-act="stat-add">${ic("plus")}Add figure</button></div>
+      <div class="admit">
+        <div><div class="yr" data-text="admit.year"></div><p data-text="admit.text"></p></div>
+        <div class="hero-cta"><button class="btn btn-primary" data-act="modal" data-mode="apply">Apply online</button><button class="btn btn-secondary" data-act="modal" data-mode="enquiry">Ask a question</button></div>
+      </div>
+    </div>`;
+  observeStats();
+}
+
+function renderAch() {
+  document.getElementById("ach-grid").innerHTML = S.achievements.map((a, i) => `
+    <article class="ach">${photo(`achievements.${i}.photo`)}
+      <button class="card-del" data-act="ach-del" data-i="${i}">${ic("trash")}Delete card</button>
+      <div class="ach-body"><div class="tag" data-text="achievements.${i}.tag"></div><h3 data-text="achievements.${i}.title"></h3><p data-text="achievements.${i}.text"></p></div></article>`).join("") +
+    addTile("achievements", "Add achievement");
+}
+
+function renderFac() {
+  document.getElementById("fac-banner").innerHTML = photo("facBanner", "fac-banner");
+  if (facIdx >= S.facilities.length) facIdx = 0;
+  document.getElementById("fac-tabs").innerHTML = S.facilities.map((t, i) => `<button class="tab" role="tab" aria-selected="${i === facIdx}" data-act="tab" data-group="fac" data-i="${i}"><span data-text="facilities.${i}.tab"></span></button>`).join("");
+  const f = S.facilities[facIdx], b = `facilities.${facIdx}`;
+  document.getElementById("fac-panel").innerHTML = `<div class="fac-panel" role="tabpanel">
+    <div><h3 data-text="${b}.title"></h3><p data-text="${b}.text"></p>
+      <div class="fac-facts">${f.facts.map((x, k) => `<div><b data-text="${b}.facts.${k}.0"></b><span data-text="${b}.facts.${k}.1"></span></div>`).join("")}</div></div>
+    <div class="photo-grid">${f.photos.map((p, k) => photo(`${b}.photos.${k}`, "", `${b}.photos`, k)).join("")}${addTile(`${b}.photos`)}</div></div>`;
+}
+
+function renderUni() {
+  document.getElementById("uni-strip").innerHTML = S.uniPhotos.map((p, k) => photo(`uniPhotos.${k}`, "", "uniPhotos", k)).join("") + addTile("uniPhotos");
+  if (uniIdx >= S.uniforms.length) uniIdx = 0;
+  document.getElementById("uni-tabs").innerHTML = S.uniforms.map((t, i) => `<button class="tab" role="tab" aria-selected="${i === uniIdx}" data-act="tab" data-group="uni" data-i="${i}"><span data-text="uniforms.${i}.tab"></span></button>`).join("");
+  const b = `uniforms.${uniIdx}`, u = S.uniforms[uniIdx];
+  const col = (k, label) => `<div><h3>${label}<button class="btn btn-secondary btn-sm li-add" data-act="li-add" data-list="${b}.${k}">${ic("plus")}Add row</button></h3><ul class="uni-list">${u[k].map((r, j) => `<li><span class="grade" data-text="${b}.${k}.${j}.0"></span><span class="item" data-text="${b}.${k}.${j}.1"></span><button class="li-del" data-act="li-del" data-list="${b}.${k}" data-idx="${j}" aria-label="Delete row">${ic("trash")}</button></li>`).join("")}</ul></div>`;
+  document.getElementById("uni-panel").innerHTML = `<div class="uni-cols" role="tabpanel">${col("boys", "Boys")}${col("girls", "Girls")}</div>`;
+}
+
+function renderGallery() {
+  document.getElementById("gallery-grid").innerHTML = S.gallery.map((p, k) => photo(`gallery.${k}`, "", "gallery", k)).join("") + addTile("gallery");
+}
+
+function mapSrc(l) { return `https://maps.google.com/maps?q=${l.lat},${l.lng}&z=${l.zoom || 15}&output=embed`; }
+function renderMap() {
+  const l = S.location;
+  document.getElementById("map-wrap").innerHTML = `
+    <iframe id="map-frame" title="Campus location map" src="${mapSrc(l)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+    <div class="map-card">
+      <h3 data-text="location.name"></h3>
+      <address data-text="location.address" style="white-space:pre-line"></address>
+      <div class="row">${ic("phone")}<span data-text="location.phone"></span></div>
+      <div class="coords" id="coords">${(+l.lat).toFixed(5)}, ${(+l.lng).toFixed(5)}</div>
+      <div class="actions">
+        <a class="btn btn-primary btn-sm" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${l.lat},${l.lng}">${ic("nav")}Directions</a>
+        <a class="btn btn-secondary btn-sm" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${l.lat},${l.lng}">${ic("ext")}Open map</a>
+      </div>
+      <div class="loc-edit">
+        <div style="font-weight:500;font-size:15px">Set the location</div>
+        <div class="field"><label for="loc-link">Paste a Google Maps link or coordinates</label><input class="input" id="loc-link" placeholder="20.3533, 85.8193"><div class="hint">Copy the full link from the browser address bar, or right-click the pin in Google Maps and copy the numbers</div></div>
+        <div class="two">
+          <div class="field"><label for="loc-lat">Latitude</label><input class="input num" id="loc-lat" inputmode="decimal" value="${l.lat}"></div>
+          <div class="field"><label for="loc-lng">Longitude</label><input class="input num" id="loc-lng" inputmode="decimal" value="${l.lng}"></div>
+        </div>
+        <div class="field"><label for="loc-zoom">Zoom <span class="num" id="zoom-v">${l.zoom || 15}</span></label><input type="range" id="loc-zoom" min="5" max="20" value="${l.zoom || 15}"></div>
+        <div class="btns">
+          <button class="btn btn-primary btn-sm" data-act="loc-apply">Update map</button>
+          <button class="btn btn-secondary btn-sm" data-act="loc-me">${ic("locate")}Use my location</button>
+        </div>
+        <div class="msg" id="loc-msg"></div>
+      </div>
+    </div>`;
+}
+
+/* Fill every [data-text] from state */
+function bindText(root = document) {
+  root.querySelectorAll("[data-text]").forEach(el => {
+    if (document.activeElement === el) return;
+    el.textContent = get(el.dataset.text) ?? "";
+    el.contentEditable = editing ? "true" : "false";
+    if (editing) el.setAttribute("spellcheck", "true"); else el.removeAttribute("contenteditable");
+  });
+  root.querySelectorAll("[data-num]").forEach(el => {
+    if (editing) { el.textContent = fmt(get(el.dataset.num)); el.contentEditable = "true"; } else el.removeAttribute("contenteditable");
+  });
+}
+function renderAll() {
+  document.documentElement.style.setProperty("--brand", S.brand || DEFAULTS.brand);
+  document.querySelector('meta[name="theme-color"]').content = S.brand;
+  document.getElementById("brand-color").value = S.brand;
+  document.title = `${S.school.name} — Demo website`;
+  renderHeader(); renderTopbar(); renderHero(); renderHighlights(); renderAbout(); renderProgrammes(); renderNumbers(); renderAch(); renderFac(); renderUni(); renderGallery(); renderMap();
+  bindText();
+}
+
+/* Count-up for figures */
+let statObs;
+function observeStats() {
+  if (statObs) statObs.disconnect();
+  if (editing || matchMedia("(prefers-reduced-motion:reduce)").matches || !("IntersectionObserver" in window)) return;
+  statObs = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return; statObs.unobserve(e.target);
+    const el = e.target, to = +el.dataset.to, t0 = performance.now(), d = 900;
+    const step = t => { const k = Math.min(1, (t - t0) / d), v = Math.round(to * (1 - Math.pow(1 - k, 3))); el.textContent = fmt(v); if (k < 1 && !editing) requestAnimationFrame(step); else el.textContent = fmt(to); };
+    requestAnimationFrame(step);
+  }), { threshold: .4 });
+  document.querySelectorAll(".stat .n").forEach(n => { n.textContent = fmt(0); statObs.observe(n); });
+}
+
+/* ---------- Images ---------- */
+let pick = null;
+function chooseImages(multi, cb) { const f = document.getElementById("file-in"); f.multiple = !!multi; f.value = ""; pick = cb; f.click(); }
+function readImage(file) {
+  return new Promise((res, rej) => {
+    const fr = new FileReader();
+    fr.onerror = rej;
+    fr.onload = () => { const im = new Image(); im.onerror = rej; im.onload = () => {
+      const max = 1600, s = Math.min(1, max / Math.max(im.width, im.height));
+      const c = document.createElement("canvas"); c.width = Math.round(im.width * s); c.height = Math.round(im.height * s);
+      c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); res(c.toDataURL("image/jpeg", .82));
+    }; im.src = fr.result; };
+    fr.readAsDataURL(file);
+  });
+}
+document.getElementById("file-in").addEventListener("change", async e => {
+  const files = [...e.target.files].filter(f => f.type.startsWith("image/"));
+  if (!files.length || !pick) return;
+  try { const urls = await Promise.all(files.map(readImage)); pick(urls); }
+  catch { toast("That file could not be read as a photo. Try a JPG or PNG."); }
+});
+
+/* ---------- Location helpers ---------- */
+function parseCoords(s) {
+  s = decodeURIComponent((s || "").trim());
+  const pats = [/@(-?\d{1,3}\.\d+),\s*(-?\d{1,3}\.\d+)/, /!3d(-?\d{1,3}\.\d+)!4d(-?\d{1,3}\.\d+)/, /[?&](?:q|query|ll|destination|center)=(-?\d{1,3}\.\d+),\s*(-?\d{1,3}\.\d+)/, /^(-?\d{1,3}(?:\.\d+)?)\s*[, ]\s*(-?\d{1,3}(?:\.\d+)?)$/];
+  for (const p of pats) { const m = s.match(p); if (m) return [+m[1], +m[2]]; }
+  return null;
+}
+function validLL(lat, lng) { return isFinite(lat) && isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180; }
+function setLocation(lat, lng, extra = {}) {
+  Object.assign(S.location, { lat: +(+lat).toFixed(6), lng: +(+lng).toFixed(6) }, extra);
+  save(); renderMap(); bindText(document.getElementById("map-wrap"));
+}
+
+/* ---------- Modal ---------- */
+const MODES = {
+  enquiry: ["Admission enquiry", "Leave your details and the admissions team will call you back within one working day.", "admission"],
+  apply: ["Apply online", "Start the application here. You can upload documents after the team confirms a seat.", "admission"],
+  teach: ["Apply to teach", "Tell us about your subjects and experience.", "career"],
+  staff: ["Apply for a non-teaching role", "Tell us which role you are interested in.", "career"],
+  login: ["Log in", "Parents and staff log in to see fees, attendance and notices.", "login"],
+  terms: ["Terms and conditions", "This is a demo website. The final terms will be added before launch.", "text"],
+  privacy: ["Privacy policy", "This is a demo website. Details entered in its forms are not sent or stored anywhere.", "text"]
+};
+function openModal(mode) {
+  const [title, lead, kind] = MODES[mode] || MODES.enquiry;
+  const classOpts = ["Nursery", "LKG", "UKG", ...Array.from({ length: 10 }, (_, i) => `Class ${i + 1}`)].map(c => `<option>${c}</option>`).join("");
+  let form = "";
+  if (kind === "admission") form = `<form class="form" data-form>
+      <div class="field"><label for="m-name">Parent's name</label><input class="input" id="m-name" required autocomplete="name"></div>
+      <div class="two"><div class="field"><label for="m-phone">Phone</label><input class="input" id="m-phone" type="tel" required autocomplete="tel" inputmode="tel"></div>
+      <div class="field"><label for="m-email">Email</label><input class="input" id="m-email" type="email" autocomplete="email"></div></div>
+      <div class="field"><label for="m-child">Child's name</label><input class="input" id="m-child" required></div>
+      <div class="two"><div class="field"><label for="m-class">Class</label><select class="select" id="m-class">${classOpts}</select></div>
+      <div class="field"><label for="m-board">Board</label><select class="select" id="m-board"><option>ICSE</option><option>CBSE</option></select></div></div>
+      <button class="btn btn-primary" type="submit">${mode === "apply" ? "Start application" : "Send enquiry"}</button></form>`;
+  else if (kind === "career") form = `<form class="form" data-form>
+      <div class="field"><label for="m-name">Full name</label><input class="input" id="m-name" required autocomplete="name"></div>
+      <div class="two"><div class="field"><label for="m-phone">Phone</label><input class="input" id="m-phone" type="tel" required inputmode="tel"></div>
+      <div class="field"><label for="m-email">Email</label><input class="input" id="m-email" type="email" required></div></div>
+      <div class="field"><label for="m-msg">${mode === "teach" ? "Subjects and experience" : "Role and experience"}</label><textarea class="input" id="m-msg" rows="4"></textarea></div>
+      <button class="btn btn-primary" type="submit">Send application</button></form>`;
+  else if (kind === "login") form = `<form class="form" data-form>
+      <div class="field"><label for="m-user">Admission number or staff ID</label><input class="input" id="m-user" required autocomplete="username"></div>
+      <div class="field"><label for="m-pass">Password</label><input class="input" id="m-pass" type="password" required autocomplete="current-password"></div>
+      <button class="btn btn-primary" type="submit">Log in</button></form>`;
+  document.getElementById("modal-body").innerHTML = `<h2 id="modal-h">${title}</h2><p class="lead">${lead}</p>${form}
+    <div class="form-done"><h3>${kind === "login" ? "Demo only" : "Thank you"}</h3><p>${kind === "login" ? "Log in will work once the live portal is connected." : "This is a demo, so nothing was sent. On the live site this goes to the admissions team."}</p><button class="btn btn-secondary" style="margin-top:20px" data-act="modal-close">Close</button></div>`;
+  const m = document.getElementById("modal"); m.classList.add("open"); m.setAttribute("aria-hidden", "false");
+  setTimeout(() => (m.querySelector("input,button.btn") || m.querySelector(".modal-close")).focus(), 30);
+}
+function closeModal() { const m = document.getElementById("modal"); m.classList.remove("open"); m.setAttribute("aria-hidden", "true"); }
+document.addEventListener("submit", e => {
+  if (!e.target.matches("[data-form]")) return; e.preventDefault();
+  e.target.style.display = "none"; e.target.parentElement.querySelector(".form-done").style.display = "block";
+});
+
+/* ---------- Edit mode ---------- */
+function setEditing(on) {
+  editing = on; document.body.classList.toggle("editing", on);
+  clearInterval(timer);
+  renderAll();
+  if (!on) autoplay();
+  if (on) toast("Edit mode on. Changes save in this browser automatically.");
+}
+document.addEventListener("input", e => {
+  const el = e.target;
+  if (editing && el.dataset && el.dataset.text) { set(el.dataset.text, el.innerText.replace(/\n{3,}/g, "\n\n").trim()); clearTimeout(el._s); el._s = setTimeout(() => { save(); if (el.dataset.text === "school.name") document.querySelectorAll('[data-text="school.name"]').forEach(x => { if (x !== el) x.textContent = S.school.name; }); }, 400); }
+  if (el.id === "loc-zoom") document.getElementById("zoom-v").textContent = el.value;
+  if (el.id === "brand-color") { S.brand = el.value; document.documentElement.style.setProperty("--brand", el.value); clearTimeout(el._s); el._s = setTimeout(save, 300); }
+});
+document.addEventListener("focusout", e => {
+  const el = e.target;
+  if (!editing || !el.dataset) return;
+  if (el.dataset.num) { const v = parseInt(el.textContent.replace(/[^\d]/g, ""), 10) || 0; set(el.dataset.num, v); el.textContent = fmt(v); save(); }
+  if (el.dataset.text) bindText(el.parentElement);
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") { closeModal(); closeDrawer(); closeLightbox(); }
+  if (document.getElementById("lightbox").classList.contains("open") && (e.key === "ArrowRight" || e.key === "ArrowLeft")) lbShow(lbIdx + (e.key === "ArrowRight" ? 1 : -1));
+  if (editing && e.key === "Enter" && e.target.dataset && (e.target.dataset.num || (e.target.dataset.text && !/text|address|lead/i.test(e.target.dataset.text.split(".").pop())))) { e.preventDefault(); e.target.blur(); }
+});
+document.addEventListener("paste", e => {
+  if (!editing || !e.target.closest("[contenteditable=true]")) return;
+  e.preventDefault(); document.execCommand("insertText", false, (e.clipboardData || window.clipboardData).getData("text/plain"));
+});
+
+let lbIdx = 0;
+function lbList() { return S.gallery.filter(p => p.img).map(p => p.img.replace(/w=\d+/, "w=1920")); }
+function lbShow(i) { const L = lbList(); if (!L.length) return; lbIdx = (i + L.length) % L.length; document.getElementById("lb-img").src = L[lbIdx]; }
+function openLightbox(i) { const lb = document.getElementById("lightbox"); lbShow(i); lb.classList.add("open"); lb.setAttribute("aria-hidden", "false"); lb.querySelector(".lb-close").focus(); }
+function closeLightbox() { const lb = document.getElementById("lightbox"); lb.classList.remove("open"); lb.setAttribute("aria-hidden", "true"); }
+function closeDrawer() { const d = document.getElementById("drawer"); d.classList.remove("open"); d.setAttribute("aria-hidden", "true"); }
+
+/* ---------- Clicks ---------- */
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-act]");
+  if (!t && !editing) { const im = e.target.closest(".gallery-grid .ph img"); if (im) { const all = [...document.querySelectorAll(".gallery-grid .ph img")]; openLightbox(all.indexOf(im)); return; } if (e.target.id === "lightbox") { closeLightbox(); return; } }
+  if (!t) { const dd = document.getElementById("dd"); if (dd && !e.target.closest(".nav")) dd.classList.remove("open"); return; }
+  const a = t.dataset.act;
+  if (editing && t.closest("[contenteditable=true]") && !["ph-replace", "ph-link", "ph-delete"].includes(a)) return;
+  switch (a) {
+    case "lb-close": closeLightbox(); break;
+    case "lb-step": lbShow(lbIdx + +t.dataset.d); break;
+    case "prev": goSlide(heroIdx - 1); autoplay(); break;
+    case "next": goSlide(heroIdx + 1); autoplay(); break;
+    case "go": goSlide(+t.dataset.i); autoplay(); break;
+    case "hero-cta": if (editing) break; { const i = +t.dataset.i; if (i === 1) location.hash = "#achievements"; else if (i === 2) location.hash = "#facilities"; else openModal("apply"); } break;
+    case "dd": { const dd = document.getElementById("dd"); const o = dd.classList.toggle("open"); t.setAttribute("aria-expanded", o); } break;
+    case "drawer": { const d = document.getElementById("drawer"); d.classList.add("open"); d.setAttribute("aria-hidden", "false"); } break;
+    case "drawer-close": closeDrawer(); break;
+    case "modal": e.preventDefault(); closeDrawer(); openModal(t.dataset.mode); break;
+    case "modal-close": closeModal(); break;
+    case "tab": {
+      const g = t.dataset.group, i = +t.dataset.i;
+      if (editing && t.getAttribute("aria-selected") === "true") break;
+      if (g === "about") { aboutIdx = i; renderAbout(); bindText(document.getElementById("about")); }
+      if (g === "fac") { facIdx = i; renderFac(); bindText(document.getElementById("facilities")); }
+      if (g === "uni") { uniIdx = i; renderUni(); bindText(document.getElementById("uniforms")); }
+      const nt = document.querySelector(`.tab[data-group="${g}"][data-i="${i}"]`); if (nt) nt.focus({ preventScroll: true });
+    } break;
+    /* photos */
+    case "ph-replace": { const p = t.dataset.path; chooseImages(false, ([u]) => { const cur = get(p) || {}; set(p, Object.assign({}, cur, { img: u })); save(); renderAll(); }); } break;
+    case "ph-link": { const p = t.dataset.path; const u = prompt("Paste a photo link (it should end in .jpg, .png or .webp), or a path like images/campus.jpg"); if (u && u.trim()) { set(p, Object.assign({}, get(p) || {}, { img: u.trim() })); save(); renderAll(); } } break;
+    case "ph-delete": {
+      if (t.dataset.list) { const L = get(t.dataset.list); L.splice(+t.dataset.idx, 1); }
+      else set(t.dataset.path, { img: "" });
+      save(); renderAll(); toast("Photo deleted");
+    } break;
+    case "ph-add": {
+      const lp = t.dataset.list;
+      if (lp === "achievements") { chooseImages(false, ([u]) => { S.achievements.push({ tag: "Award", title: "New achievement", text: "Add a short line about it.", photo: { img: u } }); save(); renderAll(); }); break; }
+      chooseImages(true, urls => { const L = get(lp); urls.forEach(u => L.push({ img: u })); save(); renderAll(); toast(urls.length > 1 ? `${urls.length} photos added` : "Photo added"); });
+    } break;
+    case "ach-del": S.achievements.splice(+t.dataset.i, 1); save(); renderAll(); break;
+    case "slide-add": chooseImages(false, ([u]) => { S.hero.push({ kicker: "New slide", title: "Write the headline here", text: "Add one or two sentences about this slide.", cta: "Apply online", photo: { img: u }, score: null }); heroIdx = S.hero.length - 1; save(); renderAll(); }); break;
+    case "slide-del": if (S.hero.length > 1 && confirm("Delete this slide?")) { S.hero.splice(heroIdx, 1); heroIdx = Math.max(0, heroIdx - 1); save(); renderAll(); } break;
+    /* figures */
+    case "stat-del": S.stats.splice(+t.dataset.i, 1); save(); renderAll(); break;
+    case "stat-add": S.stats.push({ n: 100, label: "New figure" }); save(); renderAll(); { const n = document.querySelectorAll(".stat .n"); n[n.length - 1].focus(); } break;
+    case "li-add": get(t.dataset.list).push(["Class", "Describe the uniform"]); save(); renderUni(); bindText(document.getElementById("uniforms")); break;
+    case "li-del": get(t.dataset.list).splice(+t.dataset.idx, 1); save(); renderUni(); bindText(document.getElementById("uniforms")); break;
+    /* location */
+    case "loc-apply": {
+      const msg = document.getElementById("loc-msg"), link = document.getElementById("loc-link").value;
+      let lat = parseFloat(document.getElementById("loc-lat").value), lng = parseFloat(document.getElementById("loc-lng").value);
+      if (link.trim()) { const c = parseCoords(link); if (!c) { msg.className = "msg err"; msg.textContent = /goo\.gl|maps\.app/.test(link) ? "Short links cannot be read. Open the link, then copy the full address from the browser bar." : "No coordinates found in that text."; break; } [lat, lng] = c; }
+      if (!validLL(lat, lng)) { msg.className = "msg err"; msg.textContent = "Latitude must be between -90 and 90, longitude between -180 and 180."; break; }
+      let z = +document.getElementById("loc-zoom").value; const zm = link.match(/,(\d{1,2}(?:\.\d+)?)z/); if (zm) z = Math.min(20, Math.max(5, Math.round(+zm[1])));
+      setLocation(lat, lng, { zoom: z });
+      document.getElementById("loc-msg").textContent = "Map updated"; toast("Map updated");
+    } break;
+    case "loc-me": {
+      const msg = document.getElementById("loc-msg");
+      if (!navigator.geolocation) { msg.className = "msg err"; msg.textContent = "This browser cannot share its location."; break; }
+      msg.className = "msg"; msg.textContent = "Finding your location…";
+      navigator.geolocation.getCurrentPosition(p => { setLocation(p.coords.latitude, p.coords.longitude); document.getElementById("loc-msg").textContent = "Map moved to your location"; },
+        () => { msg.className = "msg err"; msg.textContent = "Location permission was not given. Type the coordinates instead."; }, { enableHighAccuracy: true, timeout: 10000 });
+    } break;
+    /* editor bar */
+    case "edit-on": setEditing(true); break;
+    case "edit-off": setEditing(false); toast("Saved in this browser"); break;
+    case "export": {
+      const blob = new Blob([JSON.stringify(S, null, 2)], { type: "application/json" });
+      const a2 = document.createElement("a"); a2.href = URL.createObjectURL(blob); a2.download = "content.json"; a2.click(); setTimeout(() => URL.revokeObjectURL(a2.href), 1000);
+      toast("content.json downloaded. Upload it to GitHub next to index.html to show these changes to everyone.");
+    } break;
+    case "import": document.getElementById("json-in").click(); break;
+    case "reset": if (confirm("Remove the changes made in this browser and go back to the original demo?")) { try { localStorage.removeItem(KEY); } catch { } S = clone(BASE); heroIdx = aboutIdx = facIdx = uniIdx = 0; renderAll(); toast("Demo reset"); } break;
+  }
+});
+document.addEventListener("change", e => {
+});
+document.getElementById("json-in").addEventListener("change", e => {
+  const f = e.target.files[0]; if (!f) return;
+  f.text().then(t => { const d = JSON.parse(t); if (!d.school || !d.hero) throw 0; S = Object.assign(clone(DEFAULTS), d); save(); heroIdx = 0; renderAll(); toast("Content loaded"); })
+    .catch(() => toast("That file is not a content.json from this page."));
+  e.target.value = "";
+});
+
+/* Swipe on the hero */
+(() => {
+  let x0 = null, y0 = 0;
+  const el = document.getElementById("slides");
+  el.addEventListener("pointerdown", e => { if (e.pointerType === "mouse" || editing) return; x0 = e.clientX; y0 = e.clientY; });
+  el.addEventListener("pointerup", e => { if (x0 == null) return; const dx = e.clientX - x0, dy = e.clientY - y0; x0 = null; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) { goSlide(heroIdx + (dx < 0 ? 1 : -1)); autoplay(); } });
+  el.addEventListener("mouseenter", () => clearInterval(timer));
+  el.addEventListener("mouseleave", autoplay);
+})();
+
+/* Active nav link while scrolling */
+(() => {
+  if (!("IntersectionObserver" in window)) return;
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    const first = document.querySelector(`.nav a[href="#${e.target.id}"]`);
+    document.querySelectorAll(".nav a").forEach(a => a.classList.toggle("on", a === first));
+  }), { rootMargin: "-45% 0px -50% 0px" });
+  ["about", "facilities", "uniforms", "gallery", "achievements", "pre-primary", "primary", "high-school"].forEach(id => { const s = document.getElementById(id); if (s) io.observe(s); });
+})();
+
+/* ---------- Start ---------- */
+document.getElementById("yr").textContent = new Date().getFullYear();
+(async function init() {
+  try { const r = await fetch("content.json", { cache: "no-store" }); if (r.ok) { const d = await r.json(); if (d && d.school) BASE = Object.assign(clone(DEFAULTS), d); } } catch { }
+  let local = null;
+  try { local = JSON.parse(localStorage.getItem(KEY) || "null"); } catch { }
+  S = local && local.school ? Object.assign(clone(BASE), local) : clone(BASE);
+  renderAll(); autoplay();
+})();
+</script>
+</body>
+</html>
